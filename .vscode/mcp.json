@@ -1,0 +1,72 @@
+{
+    "inputs": [
+        // The "inputs" section defines the inputs required for the MCP server configuration.
+        {
+            "type": "promptString"
+        }
+    ],
+    "servers": {
+        "fetch": {
+            "command": "uvx",
+            "args": ["mcp-server-fetch"]
+        },
+        "github": {
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/"
+        },
+        "playwright": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "@playwright/mcp@latest"
+            ]
+        },
+        "context7": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@upstash/context7-mcp@latest",
+                "--api-key",
+                "ctx7sk-d48dbc1d-3bc0-4c23-a168-9307e8d58b22"
+            ]
+        },
+        "memory": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-memory@latest"
+            ],
+            "env": {
+                "MEMORY_FILE_PATH": "/Users/StephenVorwerk/.memory-server-mcp/memory"
+            }
+        },
+        "sequentialthinking": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-sequential-thinking@latest"
+            ]
+        },
+        "oraios/serena": {
+            "type": "stdio",
+            "command": "uvx",
+            "args": [
+                "--from",
+                "git+https://github.com/oraios/serena",
+                "serena",
+                "start-mcp-server",
+                "--context",
+                "ide-assistant",
+                "--project",
+                "/Users/StephenVorwerk/ChatterPi/"
+            ]
+        },
+        "atlassian/atlassian-mcp-server": {
+            "type": "http",
+            "url": "https://mcp.atlassian.com/v1/sse"
+        }
+    }
+}

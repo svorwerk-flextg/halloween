@@ -1,0 +1,340 @@
+# ChatterPi Production Configuration
+# Halloween 2024 Release
+
+system:
+  name: "ChatterPi Animatronic"
+  version: "2.0.0"
+  environment: "production"
+  debug: false
+  log_level: "INFO"
+
+# OpenAI Configuration
+openai:
+  api_key: "${OPENAI_API_KEY}"
+  model: "gpt-4o-realtime-preview-2024-10-01"
+  temperature: 0.8
+  max_tokens: 150
+  voice: "alloy"
+  timeout: 30
+  retry_attempts: 3
+  retry_delay: 1.0
+
+# Hardware Platform Configuration
+hardware:
+  platform: "${PLATFORM}"  # jetson or raspberry
+  device_name: "${DEVICE_NAME}"
+
+  # I2C Configuration
+  i2c:
+    bus: 1
+    frequency: 100000
+    retry_count: 3
+
+  # Servo Configuration
+  servos:
+    enabled: true
+    controller: "pca9685"
+    channels: 16
+    frequency: 50
+    min_pulse: 600
+    max_pulse: 2400
+    smooth_movement: true
+    movement_speed: 0.02
+
+    # Servo channel mappings
+    mappings:
+      jaw: 0
+      head_turn: 1
+      head_tilt: 2
+      left_eye_horizontal: 3
+      left_eye_vertical: 4
+      right_eye_horizontal: 5
+      right_eye_vertical: 6
+      left_eyelid: 7
+      right_eyelid: 8
+      left_eyebrow: 9
+      right_eyebrow: 10
+
+  # Camera Configuration
+  camera:
+    type: "${CAMERA_TYPE}"  # realsense or esp32
+    resolution:
+      width: 640
+      height: 480
+    fps: 30
+
+    realsense:
+      serial_number: ""
+      depth_enabled: true
+      color_stream: true
+      depth_stream: true
+      infrared_stream: false
+
+    esp32:
+      url: "http://192.168.1.100"
+      stream_path: "/stream"
+      capture_path: "/capture"
+      timeout: 5
+
+  # OLED Display Configuration
+  oled:
+    enabled: "${OLED_ENABLED}"
+    addresses:
+      left_eye: 0x3C
+      right_eye: 0x3D
+    width: 128
+    height: 64
+    refresh_rate: 30
+
+  # GPIO Configuration (Raspberry Pi)
+  gpio:
+    mode: "BCM"
+    pins:
+      led_power: 17
+      led_activity: 27
+      button_start: 22
+      button_stop: 23
+      proximity_sensor: 24
+
+# Audio Configuration
+audio:
+  input:
+    device: "default"
+    sample_rate: 24000
+    channels: 1
+    chunk_size: 1024
+
+  output:
+    device: "default"
+    sample_rate: 24000
+    channels: 1
+    chunk_size: 1024
+
+  processing:
+    noise_reduction: true
+    gain: 1.5
+    vad_threshold: 0.3
+    silence_duration: 1.0
+
+# Network Configuration
+network:
+  web:
+    host: "0.0.0.0"
+    port: 8000
+    cors_enabled: true
+    cors_origins: ["*"]
+
+  websocket:
+    host: "0.0.0.0"
+    port: 8080
+    ping_interval: 30
+    max_connections: 10
+
+  udp:
+    enabled: true
+    port: 5005
+    buffer_size: 4096
+
+  mqtt:
+    enabled: true
+    broker: "mosquitto"
+    port: 1883
+    client_id: "${DEVICE_NAME}"
+    topics:
+      command: "chatterpi/command"
+      status: "chatterpi/status"
+      telemetry: "chatterpi/telemetry"
+
+# Performance Configuration
+performance:
+  cuda:
+    enabled: "${ENABLE_CUDA}"
+    device: 0
+    memory_fraction: 0.8
+
+  threading:
+    pool_size: 4
+    max_workers: 8
+
+  caching:
+    redis:
+      host: "redis"
+      port: 6379
+      db: 0
+      max_connections: 10
+
+  optimization:
+    lazy_loading: true
+    model_caching: true
+    response_buffering: true
+
+# Computer Vision
+vision:
+  yolo:
+    model: "yolov8n.pt"
+    confidence_threshold: 0.5
+    nms_threshold: 0.45
+    max_detections: 10
+
+  face_detection:
+    enabled: true
+    model: "haarcascade_frontalface_default.xml"
+    scale_factor: 1.1
+    min_neighbors: 5
+    min_size: [30, 30]
+
+  tracking:
+    enabled: true
+    max_lost_frames: 30
+    min_track_length: 5
+
+# Animation Configuration
+animation:
+  personality:
+    name: "ChatterPi"
+    voice_pitch: 1.0
+    speaking_speed: 1.0
+    expressiveness: 0.8
+
+  behaviors:
+    idle:
+      enabled: true
+      interval: [5, 15]  # seconds
+      animations:
+        - "look_around"
+        - "blink"
+        - "small_head_movement"
+
+    talking:
+      lip_sync: true
+      head_movement: true
+      eye_contact: true
+
+    reactions:
+      surprise:
+        duration: 2.0
+        intensity: 0.8
+      happy:
+        duration: 3.0
+        intensity: 0.7
+      thinking:
+        duration: 2.5
+        intensity: 0.5
+
+# Monitoring Configuration
+monitoring:
+  metrics:
+    enabled: true
+    port: 9090
+    interval: 10
+
+  health_check:
+    enabled: true
+    interval: 30
+    timeout: 10
+
+  logging:
+    level: "${LOG_LEVEL}"
+    format: "json"
+    file: "/app/logs/chatterpi.log"
+    max_size: "100MB"
+    max_files: 5
+
+  tracing:
+    enabled: "${TRACING_ENABLED}"
+    endpoint: "http://localhost:14268/api/traces"
+    service_name: "chatterpi"
+
+# Safety Configuration
+safety:
+  servo_limits:
+    enabled: true
+    enforce: true
+    calibration_mode: false
+
+  temperature:
+    monitoring: true
+    max_cpu: 85
+    max_gpu: 85
+    throttle_threshold: 80
+
+  watchdog:
+    enabled: true
+    timeout: 60
+    action: "restart"
+
+  emergency_stop:
+    enabled: true
+    gpio_pin: 26
+
+# Storage Configuration
+storage:
+  data_dir: "/app/data"
+  models_dir: "/app/models"
+  logs_dir: "/app/logs"
+  temp_dir: "/tmp/chatterpi"
+
+  persistence:
+    conversations: true
+    max_history: 100
+    cleanup_interval: 86400  # 24 hours
+
+  backup:
+    enabled: true
+    schedule: "0 3 * * *"  # 3 AM daily
+    retention_days: 7
+    destination: "/app/backups"
+
+# Feature Flags
+features:
+  conversation_memory: true
+  multi_language: false
+  emotion_detection: true
+  gesture_recognition: true
+  voice_commands: true
+  web_ui: true
+  api: true
+  mqtt_control: true
+  scheduled_behaviors: true
+  learning_mode: false
+
+# Environment-specific overrides
+overrides:
+  jetson:
+    performance:
+      cuda:
+        enabled: true
+      threading:
+        pool_size: 6
+    hardware:
+      gpio:
+        library: "Jetson.GPIO"
+
+  raspberry:
+    performance:
+      cuda:
+        enabled: false
+      threading:
+        pool_size: 4
+    hardware:
+      gpio:
+        library: "RPi.GPIO"
+
+# Security Configuration
+security:
+  api_keys:
+    enabled: false
+    keys: []
+
+  cors:
+    enabled: true
+    origins: ["http://localhost:3000"]
+
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+
+  ssl:
+    enabled: false
+    cert_file: ""
+    key_file: ""

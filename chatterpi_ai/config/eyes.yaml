@@ -1,0 +1,223 @@
+# ChatterPi Eyes Configuration
+# This file contains default configuration for the ChatterPi animatronic eyes system.
+# Environment variables can override any setting using CHATTERPI_EYES_ prefix
+# with double underscores for nested values (e.g., CHATTERPI_EYES__ANIMATION__TARGET_FPS)
+
+# Platform type: auto, jetson, raspberry, or mock
+# auto will detect the platform automatically
+platform: auto
+
+# Left eye configuration
+left_eye:
+  name: left
+  enabled: true
+
+  # Display hardware configuration
+  display:
+    type: oled_128        # Options: oled_128, tft_128, ips_240, oled_96, tft_160, virtual
+    width: 128
+    height: 128
+    rotation: 0           # Degrees: 0, 90, 180, 270
+    flip_horizontal: false
+    flip_vertical: false
+    brightness: 1.0       # 0.0 - 1.0
+    contrast: 1.0         # 0.0 - 2.0
+    gamma: 2.2           # 1.0 - 3.0
+    color_bits: 16       # 16 for RGB565, 24 for RGB888
+    color_format: RGB565
+    offset_x: 0
+    offset_y: 0
+    invert: false
+
+  # SPI interface configuration
+  spi:
+    bus: "0.0"           # SPI bus.device (0.0, 0.1, 1.0, 1.1, 1.2)
+    speed_hz: 10000000   # 10 MHz for OLED, up to 80 MHz for IPS on Jetson
+    mode: 0              # SPI mode (0-3)
+    bits_per_word: 8
+    lsb_first: false
+
+  # GPIO pin configuration (BCM numbering)
+  gpio:
+    dc_pin: 5            # Data/Command pin
+    reset_pin: 6         # Reset pin
+    backlight_pin: null  # Optional backlight control
+    cs_pin: null         # Optional chip select (if not using hardware CS)
+
+  # Eye appearance
+  iris_color: [100, 150, 200]    # RGB color
+  sclera_color: [240, 240, 240]  # RGB color
+  offset_x: 0.0          # -1.0 to 1.0, horizontal position offset
+  offset_y: 0.0          # -1.0 to 1.0, vertical position offset
+
+# Right eye configuration
+right_eye:
+  name: right
+  enabled: true
+
+  display:
+    type: oled_128
+    width: 128
+    height: 128
+    rotation: 0
+    flip_horizontal: true  # Mirror for right eye
+    flip_vertical: false
+    brightness: 1.0
+    contrast: 1.0
+    gamma: 2.2
+    color_bits: 16
+    color_format: RGB565
+    offset_x: 0
+    offset_y: 0
+    invert: false
+
+  spi:
+    bus: "1.2"           # Different SPI bus for right eye
+    speed_hz: 10000000
+    mode: 0
+    bits_per_word: 8
+    lsb_first: false
+
+  gpio:
+    dc_pin: 5
+    reset_pin: 6
+    backlight_pin: null
+    cs_pin: null
+
+  iris_color: [100, 150, 200]
+  sclera_color: [240, 240, 240]
+  offset_x: 0.0
+  offset_y: 0.0
+
+# Animation configuration
+animation:
+  mode: realistic        # Options: realistic, cartoon, minimal, custom
+  target_fps: 60         # Target frames per second (10-120)
+  smoothing_factor: 0.3  # Movement smoothing (0.0-1.0)
+
+  # Blinking parameters
+  blink_duration: 0.15   # Seconds (0.05-1.0)
+  blink_interval_min: 2.0  # Minimum seconds between blinks
+  blink_interval_max: 6.0  # Maximum seconds between blinks
+
+  # Eye movement parameters
+  saccade_speed: 400.0   # Degrees/second (100-1000)
+  saccade_threshold: 5.0 # Minimum angle for saccade movement
+
+  # Pupil parameters
+  pupil_size_min: 0.2    # Minimum pupil size ratio (0.1-0.5)
+  pupil_size_max: 0.8    # Maximum pupil size ratio (0.5-0.95)
+  pupil_response_time: 0.3  # Seconds for dilation/contraction
+
+  # Blend and transition times
+  expression_blend_time: 0.5  # Seconds to blend between expressions
+  idle_movement_scale: 0.1    # Scale of idle eye movements (0.0-1.0)
+
+  # Visual effects
+  enable_motion_blur: false
+  enable_shadows: true
+  enable_reflections: true
+
+# Network configuration
+network:
+  protocol: udp          # Options: udp, mqtt, websocket, disabled
+
+  # UDP settings
+  udp_port: 5005
+  udp_bind_address: "0.0.0.0"
+  udp_buffer_size: 4096
+
+  # MQTT settings
+  mqtt_broker: localhost
+  mqtt_port: 1883
+  mqtt_topic_prefix: chatterpi/eyes
+  mqtt_username: null
+  mqtt_password: null
+  mqtt_qos: 1            # QoS level (0-2)
+
+  # WebSocket settings
+  websocket_port: 8765
+  websocket_host: "0.0.0.0"
+
+  # General network settings
+  reconnect_interval: 5.0     # Seconds between reconnection attempts
+  connection_timeout: 10.0    # Connection timeout in seconds
+
+# Performance tuning
+performance:
+  # Buffer settings
+  frame_buffer_count: 3        # Number of frame buffers (2-10)
+  command_buffer_size: 1024    # Command buffer size in bytes
+
+  # Thread priorities (Linux nice values, -20 to 19)
+  render_thread_priority: 10   # High priority for rendering
+  network_thread_priority: 0   # Normal priority for network
+  animation_thread_priority: 5 # Medium priority for animation
+
+  # CPU affinity (null for automatic)
+  render_cpu_affinity: null    # e.g., [2, 3] for cores 2 and 3
+  network_cpu_affinity: null
+
+  # Memory settings
+  enable_memory_pool: true
+  memory_pool_size: 10485760   # 10 MB (1 MB - 100 MB)
+
+  # DMA settings (platform-specific)
+  enable_dma: true
+  dma_channel: null            # Auto-select if null
+  dma_threshold: 256           # Minimum bytes for DMA transfer
+
+  # Frame optimization
+  enable_frame_skip: true
+  max_frame_skip: 3            # Maximum consecutive frames to skip
+  enable_adaptive_quality: false  # Reduce quality to maintain framerate
+
+  # Profiling
+  enable_profiling: false
+  profile_interval: 1.0        # Seconds between profiling reports
+
+# Platform-specific defaults
+# These are applied automatically when platform is detected
+platform_defaults:
+  jetson:
+    performance:
+      enable_dma: true
+      dma_channel: 0
+      render_thread_priority: 10
+      render_cpu_affinity: [2, 3]  # Use Denver cores
+      memory_pool_size: 20971520   # 20 MB
+    left_eye:
+      spi:
+        bus: "0.0"
+        speed_hz: 80000000         # 80 MHz on Jetson
+      display:
+        type: ips_240              # Higher resolution display
+    right_eye:
+      spi:
+        bus: "1.0"
+        speed_hz: 80000000
+      display:
+        type: ips_240
+
+  raspberry:
+    performance:
+      enable_dma: true
+      dma_channel: 5              # DMA channel 5 is usually free on Pi
+      render_thread_priority: 5
+      memory_pool_size: 10485760  # 10 MB
+    left_eye:
+      spi:
+        bus: "0.0"
+        speed_hz: 32000000        # 32 MHz on Pi
+      display:
+        type: oled_128
+    right_eye:
+      spi:
+        bus: "1.2"
+        speed_hz: 32000000
+      display:
+        type: oled_128
+
+# Configuration management
+auto_reload: false              # Auto-reload config file on changes
+reload_interval: 1.0           # Seconds between config file checks

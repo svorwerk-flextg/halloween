@@ -1,0 +1,132 @@
+{
+  "timestamp": "20250928_030450",
+  "total_deprecated": 18,
+  "functions": [
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "AudioProcessor",
+      "replacement": "chatterpi_ai.audio.processor.AudioProcessor",
+      "reason": "Part of audio_reactive system",
+      "usage_count": 5
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "BandpassFilter",
+      "replacement": "chatterpi_ai.audio.filters.BandpassFilter",
+      "reason": "Part of audio_reactive system",
+      "usage_count": 3
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 1
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "servo_translate",
+      "replacement": "chatterpi_ai.hardware.servo_controller.translate",
+      "reason": "Part of audio_reactive system",
+      "usage_count": 2
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "EyeController",
+      "replacement": "chatterpi_ai.eyes.controller.EyeController",
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 5
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "PupilTracker",
+      "replacement": null,
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 1
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/scripts/reorganize_codebase.py",
+      "name": "old_render",
+      "replacement": null,
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 1
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/controlPanel.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 2
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/tracks.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 2
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/control.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 4
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/audio.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 3
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/eye_controller.py",
+      "name": "EyeController",
+      "replacement": "chatterpi_ai.eyes.controller.EyeController",
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 8
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/bundlePlayer.py",
+      "name": "EyeController",
+      "replacement": "chatterpi_ai.eyes.controller.EyeController",
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 1
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/main.py",
+      "name": "EyeController",
+      "replacement": "chatterpi_ai.eyes.controller.EyeController",
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 3
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/vision/detector.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 5
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/animation/example_usage.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 5
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/animation/example_usage.py",
+      "name": "EyeController",
+      "replacement": "chatterpi_ai.eyes.controller.EyeController",
+      "reason": "Part of legacy_eyes system",
+      "usage_count": 6
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/simulator/virtual_hardware.py",
+      "name": "ambient_",
+      "replacement": null,
+      "reason": "Part of audio_reactive system",
+      "usage_count": 2
+    }
+  ]
+}

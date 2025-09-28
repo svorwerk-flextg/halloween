@@ -1,0 +1,232 @@
+# Multi-stage build for ChatterPi Eyes
+# Supports both Jetson (ARM64 with CUDA) and Raspberry Pi (ARM64)
+
+# Base stage selection based on platform
+ARG BASE_IMAGE=python:3.11-slim-bullseye
+ARG PLATFORM=linux/arm64
+
+FROM --platform=${PLATFORM} ${BASE_IMAGE} AS base
+
+# Build arguments
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PYTHON_VERSION=3.11
+ARG CUDA_VERSION=11.8
+ARG IS_JETSON=false
+
+# Labels
+LABEL maintainer="ChatterPi Team"
+LABEL description="ChatterPi Eyes - AI Vision and Animation System"
+LABEL version="2.0.0"
+
+# Environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    POETRY_VERSION=1.7.1 \
+    POETRY_HOME=/opt/poetry \
+    POETRY_VIRTUALENVS_CREATE=false \
+    POETRY_NO_INTERACTION=1 \
+    PATH="/opt/poetry/bin:$PATH" \
+    DEBIAN_FRONTEND=noninteractive
+
+# Create user and directories
+RUN groupadd -r chatterpi && \
+    useradd -r -g chatterpi -d /home/chatterpi -s /bin/bash -m chatterpi && \
+    mkdir -p /opt/chatterpi/eyes /var/log/chatterpi/eyes /etc/chatterpi/eyes /var/run/chatterpi && \
+    chown -R chatterpi:chatterpi /opt/chatterpi /var/log/chatterpi /etc/chatterpi /var/run/chatterpi
+
+# ============================================
+# Dependencies stage
+# ============================================
+FROM base AS dependencies
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Build essentials
+    build-essential \
+    cmake \
+    pkg-config \
+    git \
+    curl \
+    wget \
+    # Python development
+    python${PYTHON_VERSION}-dev \
+    python3-pip \
+    # Image processing
+    libopencv-dev \
+    libjpeg-dev \
+    libpng-dev \
+    libtiff-dev \
+    libavcodec-dev \
+    libavformat-dev \
+    libswscale-dev \
+    libv4l-dev \
+    libxvidcore-dev \
+    libx264-dev \
+    # Audio processing
+    libportaudio2 \
+    libportaudiocpp0 \
+    portaudio19-dev \
+    libasound2-dev \
+    libpulse-dev \
+    # Hardware interfaces
+    i2c-tools \
+    libgpiod2 \
+    libgpiod-dev \
+    # Networking
+    libssl-dev \
+    libffi-dev \
+    # Other utilities
+    ffmpeg \
+    v4l-utils \
+    usbutils \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Poetry
+RUN curl -sSL https://install.python-poetry.org | python3 - && \
+    ln -s /opt/poetry/bin/poetry /usr/local/bin/poetry
+
+# ============================================
+# Jetson-specific stage (with CUDA support)
+# ============================================
+FROM dependencies AS jetson-deps
+
+# Install CUDA runtime for Jetson (if IS_JETSON is true)
+RUN if [ "$IS_JETSON" = "true" ]; then \
+    apt-get update && apt-get install -y --no-install-recommends \
+    cuda-cudart-${CUDA_VERSION} \
+    cuda-libraries-${CUDA_VERSION} \
+    libnvinfer8 \
+    libnvinfer-plugin8 \
+    python3-libnvinfer \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*; \
+    fi
+
+# Set CUDA environment variables for Jetson
+ENV PATH="/usr/local/cuda/bin:${PATH}"
+ENV LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH}"
+
+# ============================================
+# Builder stage
+# ============================================
+FROM jetson-deps AS builder
+
+WORKDIR /opt/chatterpi/eyes
+
+# Copy dependency files first
+COPY pyproject.toml poetry.lock* ./
+
+# Install Python dependencies
+RUN poetry install --no-root --no-dev && \
+    pip install --no-cache-dir \
+    torch==2.1.0+cu118 \
+    torchvision==0.16.0+cu118 \
+    -f https://download.pytorch.org/whl/torch_stable.html || true
+
+# Copy application source
+COPY --chown=chatterpi:chatterpi . .
+
+# Build native extensions if present
+RUN if [ -d "native" ]; then \
+    cd native && \
+    python setup.py build_ext --inplace && \
+    cd ..; \
+    fi
+
+# Install the application
+RUN poetry install --no-dev
+
+# ============================================
+# Runtime stage
+# ============================================
+FROM base AS runtime
+
+# Install runtime dependencies only
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # OpenCV runtime
+    libopencv-core4.5 \
+    libopencv-imgproc4.5 \
+    libopencv-imgcodecs4.5 \
+    libopencv-videoio4.5 \
+    # Audio runtime
+    libportaudio2 \
+    libasound2 \
+    libpulse0 \
+    # Hardware interfaces
+    i2c-tools \
+    libgpiod2 \
+    # Video/camera
+    v4l-utils \
+    ffmpeg \
+    # System utilities
+    curl \
+    htop \
+    nano \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy Poetry installation and virtual environment from builder
+COPY --from=builder /opt/poetry /opt/poetry
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /opt/chatterpi/eyes /opt/chatterpi/eyes
+
+# Copy configuration and scripts
+COPY deployment/config/production.yaml /etc/chatterpi/eyes/
+COPY deployment/docker/entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# Set up volumes
+VOLUME ["/var/log/chatterpi", "/etc/chatterpi/eyes", "/var/backups/chatterpi"]
+
+# Expose ports
+EXPOSE 8080/tcp  # WebSocket
+EXPOSE 8081/tcp  # HTTP API
+EXPOSE 5555/udp  # UDP Control
+EXPOSE 1883/tcp  # MQTT
+EXPOSE 9090/tcp  # Prometheus metrics
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8081/health || exit 1
+
+# Switch to non-root user
+USER chatterpi
+WORKDIR /opt/chatterpi/eyes
+
+# Set entrypoint
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["python", "-m", "chatterpi_ai.eyes.main"]
+
+# ============================================
+# Development stage (optional)
+# ============================================
+FROM runtime AS development
+
+USER root
+
+# Install development tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    vim \
+    gdb \
+    strace \
+    tcpdump \
+    net-tools \
+    iputils-ping \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python development dependencies
+RUN poetry install --with dev
+
+USER chatterpi
+
+# Enable Python debugging
+ENV PYTHONDEBUG=1
+
+# Expose debugging port
+EXPOSE 5678/tcp  # Python debugger
+
+CMD ["python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "-m", "chatterpi_ai.eyes.main"]

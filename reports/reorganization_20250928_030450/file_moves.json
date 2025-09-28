@@ -1,0 +1,444 @@
+{
+  "timestamp": "20250928_030450",
+  "dry_run": true,
+  "total_moves": 72,
+  "by_category": {
+    "Users": [
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Dockerfile",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/Dockerfile",
+        "size": 9737,
+        "type": ""
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Chatter Pi Users Manual v09.pdf",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/Chatter Pi Users Manual v09.pdf",
+        "size": 677745,
+        "type": ".pdf"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/.gitattributes",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/.gitattributes",
+        "size": 83,
+        "type": ""
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/DOCKER_DEPLOYMENT.md",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/DOCKER_DEPLOYMENT.md",
+        "size": 7606,
+        "type": ".md"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/MODERNIZATION_PLAN.md",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/docs/MODERNIZATION_PLAN.md",
+        "size": 14553,
+        "type": ".md"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/setup_jetson.sh",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/setup_jetson.sh",
+        "size": 15615,
+        "type": ".sh"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/setup_raspberry.sh",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/setup_raspberry.sh",
+        "size": 17375,
+        "type": ".sh"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/eyeRemote.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/eyeRemote.py",
+        "size": 18026,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/snake_eyes_bonnet.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/snake_eyes_bonnet.py",
+        "size": 6514,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/mouth.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/mouth.py",
+        "size": 2853,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/Makefile",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/Makefile",
+        "size": 355,
+        "type": ""
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/test_mouth_mouse.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/test_mouth_mouse.py",
+        "size": 3839,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/fbx2",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/fbx2",
+        "size": 9784,
+        "type": ""
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/mqtt.service",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/mqtt.service",
+        "size": 963,
+        "type": ".service"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/gfxutil.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/gfxutil.py",
+        "size": 8787,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/test_mouth.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/test_mouth.py",
+        "size": 2594,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/deploy.sh",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/deploy.sh",
+        "size": 545,
+        "type": ".sh"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/eyes.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/eyes.py",
+        "size": 30740,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/mouth.service",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/mouth.service",
+        "size": 239,
+        "type": ".service"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/fbx2.c",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/fbx2.c",
+        "size": 23520,
+        "type": ".c"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/chat.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/chat.json",
+        "size": 18442502,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/session_start.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/session_start.json",
+        "size": 1581,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/pre_tool_use.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/pre_tool_use.json",
+        "size": 111717,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/status_line.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/status_line.json",
+        "size": 101248,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/post_tool_use.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/post_tool_use.json",
+        "size": 7311914,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/pre_compact.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/pre_compact.json",
+        "size": 1037,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/user_prompt_submit.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/user_prompt_submit.json",
+        "size": 17691,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/notification.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/notification.json",
+        "size": 5339,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/stop.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/stop.json",
+        "size": 2100,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/logs/subagent_stop.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/misc/logs/subagent_stop.json",
+        "size": 10434,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/bandpassFilter.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/bandpassFilter.py",
+        "size": 537,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/config.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/config.py",
+        "size": 2192,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/servo.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/servo.py",
+        "size": 14928,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/controlPanel.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/controlPanel.py",
+        "size": 6829,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/tracks.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/tracks.py",
+        "size": 1855,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/play_audio.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/play_audio.py",
+        "size": 2285,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/oldconfig.ini",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/oldconfig.ini",
+        "size": 454,
+        "type": ".ini"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/pololu.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/pololu.py",
+        "size": 1971,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/control.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/control.py",
+        "size": 4425,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/config.ini",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/config.ini",
+        "size": 453,
+        "type": ".ini"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/servoKit.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/servoKit.py",
+        "size": 1394,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/chatter.desktop",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/chatter.desktop",
+        "size": 143,
+        "type": ".desktop"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/chatter.sh",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/chatter.sh",
+        "size": 38,
+        "type": ".sh"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/maxVol.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/maxVol.py",
+        "size": 1629,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/audio.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/audio.py",
+        "size": 11356,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/maestro.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/maestro.py",
+        "size": 7514,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/main.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/main.py",
+        "size": 632,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/vocals/v02.wav",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/vocals/v02.wav",
+        "size": 887342,
+        "type": ".wav"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/vocals/v01.wav",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/vocals/v01.wav",
+        "size": 1943198,
+        "type": ".wav"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/src/ambient/a01.wav",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/audio_reactive/src/ambient/a01.wav",
+        "size": 18556460,
+        "type": ".wav"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/dragon-iris.jpg",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/dragon-iris.jpg",
+        "size": 65372,
+        "type": ".jpg"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/uv.png",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/uv.png",
+        "size": 33127,
+        "type": ".png"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/iris.jpg",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/iris.jpg",
+        "size": 83053,
+        "type": ".jpg"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/lid.png",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/lid.png",
+        "size": 73,
+        "type": ".png"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/dragon-eye.svg",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/dragon-eye.svg",
+        "size": 2472,
+        "type": ".svg"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/dragon-sclera.png",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/dragon-sclera.png",
+        "size": 688716,
+        "type": ".png"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/eye.svg",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/eye.svg",
+        "size": 2381,
+        "type": ".svg"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/cyclops-eye.svg",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/cyclops-eye.svg",
+        "size": 2335,
+        "type": ".svg"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/sclera.png",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/graphics/sclera.png",
+        "size": 806744,
+        "type": ".png"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animationDaemon.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animationDaemon.py",
+        "size": 10989,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/timeline_widget.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/timeline_widget.py",
+        "size": 13355,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/mouth_controller.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/mouth_controller.py",
+        "size": 3548,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/eye_controller.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/eye_controller.py",
+        "size": 9560,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animation_protocol.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animation_protocol.py",
+        "size": 14741,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/bundlePlayer.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/bundlePlayer.py",
+        "size": 16774,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/audio_player.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/audio_player.py",
+        "size": 3320,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animation_control_settings.json",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animation_control_settings.json",
+        "size": 73,
+        "type": ".json"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/settings.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/settings.py",
+        "size": 1278,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/settings_dialog.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/settings_dialog.py",
+        "size": 3835,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/main.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/main.py",
+        "size": 31680,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/joystick_controller.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/joystick_controller.py",
+        "size": 5104,
+        "type": ".py"
+      },
+      {
+        "source": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animation_player.py",
+        "destination": "/Users/StephenVorwerk/ChatterPi/legacy_archive/pi_eyes/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/animation_player.py",
+        "size": 5071,
+        "type": ".py"
+      }
+    ]
+  },
+  "size_by_category": {
+    "Users": 50106272
+  }
+}

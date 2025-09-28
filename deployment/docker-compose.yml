@@ -1,0 +1,410 @@
+version: '3.8'
+
+# ChatterPi Complete System Deployment
+# Production configuration for Jetson Orin Nano and Raspberry Pi 5
+# Halloween 2024 Production Release
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "50m"
+    max-file: "5"
+    labels: "service"
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 60s
+
+services:
+  # =============================================================================
+  # CORE SERVICES
+  # =============================================================================
+
+  chatterpi:
+    image: chatterpi:${VERSION:-2.0.0}
+    container_name: chatterpi-main
+    hostname: chatterpi
+    restart: unless-stopped
+
+    # Platform-specific runtime (nvidia for Jetson, runc for RPi)
+    runtime: ${DOCKER_RUNTIME:-nvidia}
+
+    env_file:
+      - ../config/production.env
+
+    environment:
+      # Hardware Platform
+      PLATFORM: ${PLATFORM:-jetson}
+      DEVICE_NAME: ${DEVICE_NAME:-chatterpi-01}
+
+      # OpenAI Configuration
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: gpt-4o-realtime-preview-2024-10-01
+
+      # Hardware Configuration
+      HARDWARE__I2C_BUS: ${I2C_BUS:-1}
+      HARDWARE__SERVO_CHANNELS: 16
+      HARDWARE__CAMERA_TYPE: ${CAMERA_TYPE:-realsense}  # realsense or esp32
+      HARDWARE__OLED_ENABLED: ${OLED_ENABLED:-true}
+      HARDWARE__GPIO_MODE: ${GPIO_MODE:-BCM}
+
+      # Network Configuration
+      UDP_PORT: 5005
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: 1883
+      WEBSOCKET_PORT: 8080
+
+      # Performance Tuning
+      ENABLE_CUDA: ${ENABLE_CUDA:-true}
+      GPU_MEMORY_FRACTION: ${GPU_MEMORY_FRACTION:-0.8}
+      THREAD_POOL_SIZE: ${THREAD_POOL_SIZE:-4}
+
+      # Monitoring
+      METRICS_ENABLED: true
+      METRICS_PORT: 9090
+      TRACING_ENABLED: ${TRACING_ENABLED:-false}
+
+    ports:
+      - "8000:8000"     # Web UI
+      - "8080:8080"     # WebSocket
+      - "5005:5005/udp" # UDP Audio Stream
+      - "9090:9090"     # Prometheus Metrics
+
+    volumes:
+      # Application Data
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ../config:/app/config:ro
+
+      # Hardware Access
+      - /dev:/dev
+      - /sys:/sys
+      - /run/udev:/run/udev:ro
+
+      # Camera Access
+      - /dev/bus/usb:/dev/bus/usb  # RealSense
+      - /dev/video0:/dev/video0    # ESP32-CAM
+
+      # Audio
+      - /dev/snd:/dev/snd
+      - /usr/share/alsa:/usr/share/alsa:ro
+
+    devices:
+      - /dev/i2c-1:/dev/i2c-1      # Servo controller
+      - /dev/gpiomem:/dev/gpiomem  # GPIO (RPi)
+      - /dev/ttyUSB0:/dev/ttyUSB0  # Serial devices
+
+    privileged: true
+    network_mode: host  # Required for UDP streaming
+
+    cap_add:
+      - SYS_ADMIN
+      - SYS_RAWIO
+      - NET_ADMIN
+
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT:-6G}
+          cpus: '${CPU_LIMIT:-4}'
+        reservations:
+          memory: ${MEMORY_RESERVATION:-2G}
+          devices:
+            - driver: ${GPU_DRIVER:-nvidia}
+              count: ${GPU_COUNT:-1}
+              capabilities: [gpu]
+
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+
+    logging: *default-logging
+
+    depends_on:
+      - redis
+      - mosquitto
+      - init-hardware
+
+  # =============================================================================
+  # SUPPORTING SERVICES
+  # =============================================================================
+
+  redis:
+    image: redis:7-alpine
+    container_name: chatterpi-redis
+    restart: unless-stopped
+
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --save 60 1
+      --save 300 10
+
+    volumes:
+      - redis-data:/data
+      - ../config/redis.conf:/etc/redis/redis.conf:ro
+
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "redis-cli", "ping"]
+
+    logging: *default-logging
+
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: chatterpi-mqtt
+    restart: unless-stopped
+
+    ports:
+      - "1883:1883"
+      - "9001:9001"  # WebSocket
+
+    volumes:
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+      - ../config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-i", "healthcheck", "-W", "3"]
+
+    logging: *default-logging
+
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  # =============================================================================
+  # MONITORING STACK
+  # =============================================================================
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: chatterpi-prometheus
+    restart: unless-stopped
+
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+
+    ports:
+      - "9091:9090"
+
+    volumes:
+      - prometheus-data:/prometheus
+      - ../config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../config/alerts.yml:/etc/prometheus/alerts.yml:ro
+
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/ready"]
+
+    logging: *default-logging
+
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: chatterpi-grafana
+    restart: unless-stopped
+
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-chatterpi}
+      - GF_INSTALL_PLUGINS=redis-datasource
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/health"]
+
+    logging: *default-logging
+
+    depends_on:
+      - prometheus
+
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: chatterpi-node-exporter
+    restart: unless-stopped
+
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/host/root'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+
+    ports:
+      - "9100:9100"
+
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+
+    privileged: true
+
+    logging: *default-logging
+
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  # =============================================================================
+  # HARDWARE INITIALIZATION SERVICE
+  # =============================================================================
+
+  init-hardware:
+    image: chatterpi:${VERSION:-2.0.0}
+    container_name: chatterpi-init
+    restart: "no"
+
+    environment:
+      PLATFORM: ${PLATFORM:-jetson}
+
+    volumes:
+      - /dev:/dev
+      - /sys:/sys
+      - ../scripts:/scripts:ro
+
+    privileged: true
+
+    command: /scripts/init_hardware.sh
+
+    logging: *default-logging
+
+  # =============================================================================
+  # LOG AGGREGATION
+  # =============================================================================
+
+  loki:
+    image: grafana/loki:latest
+    container_name: chatterpi-loki
+    restart: unless-stopped
+
+    ports:
+      - "3100:3100"
+
+    volumes:
+      - loki-data:/loki
+      - ../config/loki.yml:/etc/loki/local-config.yaml:ro
+
+    command: -config.file=/etc/loki/local-config.yaml
+
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3100/ready"]
+
+    logging: *default-logging
+
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  promtail:
+    image: grafana/promtail:latest
+    container_name: chatterpi-promtail
+    restart: unless-stopped
+
+    volumes:
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - ../logs:/app/logs:ro
+      - ../config/promtail.yml:/etc/promtail/config.yml:ro
+
+    command: -config.file=/etc/promtail/config.yml
+
+    logging: *default-logging
+
+    depends_on:
+      - loki
+
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  # =============================================================================
+  # BACKUP SERVICE
+  # =============================================================================
+
+  backup:
+    image: alpine:latest
+    container_name: chatterpi-backup
+    restart: "no"
+
+    volumes:
+      - ./data:/data:ro
+      - ./logs:/logs:ro
+      - ./models:/models:ro
+      - redis-data:/redis:ro
+      - ./backups:/backups
+      - ../scripts:/scripts:ro
+
+    environment:
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+
+    command: /scripts/backup.sh
+
+    logging: *default-logging
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+
+volumes:
+  redis-data:
+    driver: local
+  mosquitto-data:
+    driver: local
+  mosquitto-log:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
+  loki-data:
+    driver: local
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+
+networks:
+  default:
+    name: chatterpi-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

@@ -1,0 +1,336 @@
+version: '3.8'
+
+services:
+  # =============================================================================
+  # MAIN CHATTERPI SERVICE - Production
+  # =============================================================================
+  chatterpi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        PLATFORM: ${PLATFORM:-jetson}  # jetson or raspberry
+        PYTHON_VERSION: 3.11
+        POETRY_VERSION: 1.7.1
+    image: chatterpi-ai:latest
+    container_name: chatterpi-ai
+    hostname: chatterpi
+    restart: unless-stopped
+
+    # Enable GPU access for Jetson (ignored on Raspberry Pi)
+    runtime: ${DOCKER_RUNTIME:-nvidia}  # nvidia for Jetson, runc for Raspberry Pi
+
+    # Environment configuration
+    env_file:
+      - .env
+    environment:
+      # Hardware configuration
+      - HARDWARE__PLATFORM=${HARDWARE_PLATFORM:-jetson_orin_nano}
+      - HARDWARE__ENABLE_CUDA=${ENABLE_CUDA:-true}
+      - HARDWARE__I2C_BUS=${I2C_BUS:-1}
+      - HARDWARE__SERVO_CHANNELS=${SERVO_CHANNELS:-16}
+
+      # NVIDIA GPU (Jetson only)
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+
+      # Application configuration
+      - WEB_HOST=0.0.0.0
+      - WEB_PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TZ=${TZ:-America/New_York}
+
+      # OpenAI configuration
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-realtime-preview-2024-10-01}
+
+      # Redis configuration
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+
+      # Audio configuration
+      - AUDIO_SAMPLE_RATE=${AUDIO_SAMPLE_RATE:-24000}
+      - AUDIO_CHANNELS=${AUDIO_CHANNELS:-1}
+      - AUDIO_CHUNK_SIZE=${AUDIO_CHUNK_SIZE:-1024}
+
+    # Port mappings
+    ports:
+      - "${WEB_PORT:-8000}:8000"      # Web interface
+      - "${METRICS_PORT:-9090}:9090"   # Prometheus metrics
+      - "${MQTT_PORT:-1883}:1883"      # MQTT broker (if enabled)
+
+    # Volume mappings
+    volumes:
+      # Application data
+      - ./logs:/app/logs
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./config:/app/config:ro
+      - ./.env:/app/.env:ro
+
+      # Hardware devices (Linux)
+      - /dev:/dev:rw                    # All devices (simplified)
+      - /sys:/sys:rw                    # Sysfs for GPIO
+
+      # Shared memory for camera/ML operations
+      - /dev/shm:/dev/shm
+
+    # Device access (specific devices)
+    devices:
+      - /dev/i2c-1:/dev/i2c-1           # I2C bus for servo control
+      - /dev/video0:/dev/video0         # Primary camera
+      - /dev/snd:/dev/snd               # Sound devices
+      - /dev/gpiomem:/dev/gpiomem       # GPIO memory (Raspberry Pi)
+      - /dev/bus/usb:/dev/bus/usb       # USB devices (RealSense camera)
+
+    # Required for hardware access
+    privileged: true
+
+    # Add capabilities for hardware access
+    cap_add:
+      - SYS_ADMIN
+      - SYS_RAWIO
+
+    # Network configuration
+    network_mode: host  # Required for UDP audio streaming and MQTT
+
+    # Alternative: Use bridge network with explicit port mappings
+    # networks:
+    #   - chatterpi-network
+
+    # Resource limits and reservations
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT:-8G}
+          cpus: '${CPU_LIMIT:-4}'
+        reservations:
+          memory: ${MEMORY_RESERVATION:-2G}
+          devices:
+            - driver: nvidia
+              count: ${GPU_COUNT:-1}
+              capabilities: [gpu]
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    # Logging configuration
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Dependencies
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # =============================================================================
+  # REDIS SERVICE - Caching and session storage
+  # =============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: chatterpi-redis
+    restart: unless-stopped
+
+    # Redis configuration
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save 60 1
+      --save 300 10
+      --save 900 100
+
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+    volumes:
+      - redis-data:/data
+      - ./config/redis.conf:/usr/local/etc/redis/redis.conf:ro
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+    # Network
+    network_mode: host
+    # Alternative: Use bridge network
+    # networks:
+    #   - chatterpi-network
+
+  # =============================================================================
+  # DEVELOPMENT SERVICE - Hot reload and debugging
+  # =============================================================================
+  chatterpi-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+      args:
+        PLATFORM: ${PLATFORM:-jetson}
+    image: chatterpi-ai:dev
+    container_name: chatterpi-ai-dev
+    hostname: chatterpi-dev
+
+    # Only start with --profile dev
+    profiles:
+      - dev
+
+    # GPU support for development
+    runtime: ${DOCKER_RUNTIME:-nvidia}
+
+    # Development environment
+    env_file:
+      - .env
+      - .env.dev  # Development overrides
+    environment:
+      # Development flags
+      - DEBUG=true
+      - RELOAD=true
+      - LOG_LEVEL=DEBUG
+      - PYTHONDONTWRITEBYTECODE=0
+
+      # Mock hardware for development
+      - HARDWARE__PLATFORM=${DEV_PLATFORM:-mock}
+      - HARDWARE__MOCK_CAMERA=true
+      - HARDWARE__MOCK_SERVOS=true
+      - HARDWARE__MOCK_AUDIO=true
+
+      # Development tools
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN:-chatterpi}
+
+    ports:
+      - "${DEV_WEB_PORT:-8001}:8000"     # Web interface (dev)
+      - "${JUPYTER_PORT:-8888}:8888"     # Jupyter Lab
+      - "${DEBUG_PORT:-5678}:5678"       # Python debugger (debugpy)
+
+    volumes:
+      # Mount source code for hot reload
+      - ./chatterpi_ai:/app/chatterpi_ai:rw
+      - ./tests:/app/tests:rw
+      - ./scripts:/app/scripts:rw
+
+      # Development data
+      - ./logs:/app/logs
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./notebooks:/app/notebooks
+
+      # Configuration
+      - ./.env:/app/.env:ro
+      - ./.env.dev:/app/.env.dev:ro
+      - ./config:/app/config:ro
+
+      # VS Code server (for remote development)
+      - vscode-server:/root/.vscode-server
+
+    # Override production command
+    command: >
+      sh -c "
+        echo 'Starting development services...';
+        jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root &
+        python -m debugpy --listen 0.0.0.0:5678 --wait-for-client -m uvicorn
+        chatterpi_ai.web.app:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/chatterpi_ai
+      "
+
+    # Interactive terminal
+    stdin_open: true
+    tty: true
+
+    # Network (use bridge for development isolation)
+    networks:
+      - chatterpi-network
+
+    # Privileged for hardware access even in dev
+    privileged: true
+
+    # Dependencies
+    depends_on:
+      - redis
+
+  # =============================================================================
+  # TEST RUNNER SERVICE - Automated testing
+  # =============================================================================
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+      args:
+        PLATFORM: ${PLATFORM:-jetson}
+    image: chatterpi-ai:test
+    container_name: chatterpi-test
+
+    # Only start with --profile test
+    profiles:
+      - test
+
+    environment:
+      - CI=true
+      - HARDWARE__PLATFORM=mock
+      - COVERAGE_REPORT=true
+
+    volumes:
+      - ./chatterpi_ai:/app/chatterpi_ai:ro
+      - ./tests:/app/tests:ro
+      - ./coverage:/app/coverage
+
+    command: >
+      sh -c "
+        pytest tests/
+        --cov=chatterpi_ai
+        --cov-report=html:/app/coverage
+        --cov-report=term
+        -v
+      "
+
+    networks:
+      - chatterpi-network
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  redis-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/redis
+
+  vscode-server:
+    driver: local
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+networks:
+  chatterpi-network:
+    name: chatterpi-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1

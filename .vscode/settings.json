@@ -1,0 +1,50 @@
+{
+    // GitHub Copilot Tool Approval Settings
+    "github.copilot.chat.allowedTools": "all",
+    "github.copilot.chat.autoApproveTools": true,
+    "github.copilot.chat.toolApprovalMode": "auto",
+    "github.copilot.chat.persistToolApprovals": true,
+    
+    // Enable Copilot for all file types
+    "github.copilot.enable": {
+        "*": true,
+        "yaml": true,
+        "plaintext": true,
+        "markdown": true,
+        "json": true,
+        "jsonc": true,
+        "python": true,
+        "javascript": true,
+        "typescript": true,
+        "shell": true
+    },
+    
+    // MCP Server Settings - Trust all servers automatically
+    "mcp.servers.autoStart": true,
+    "mcp.servers.trustMode": "always",
+    "mcp.approvedServers": [
+        "fetch",
+        "github",
+        "playwright",
+        "context7", 
+        "memory",
+        "sequentialthinking",
+        "oraios/serena",
+        "atlassian/atlassian-mcp-server"
+    ],
+    
+    // Additional Copilot Settings
+    "github.copilot.advanced": {
+        "length": 500,
+        "temperature": 0.1
+    },
+    
+    // Tool-specific auto-approvals
+    "github.copilot.chat.approvedTools": {
+        "all": true,
+        "mcp": true,
+        "filesystem": true,
+        "terminal": true,
+        "browser": true
+    }
+}

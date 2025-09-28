@@ -1,0 +1,12 @@
+[Unit]
+Description=ChatterPi Eyes Health Check Timer
+Requires=chatterpi-eyes.service
+
+[Timer]
+# Run health check every 5 minutes
+OnBootSec=5min
+OnUnitActiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

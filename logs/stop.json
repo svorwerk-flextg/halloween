@@ -1,0 +1,74 @@
+[
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "acceptEdits",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "plan",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "acceptEdits",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "plan",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "acceptEdits",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "acceptEdits",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "default",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "default",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  },
+  {
+    "session_id": "e4013f18-21a9-444b-9641-377081689353",
+    "transcript_path": "/Users/StephenVorwerk/.claude/projects/-Users-StephenVorwerk-ChatterPi/e4013f18-21a9-444b-9641-377081689353.jsonl",
+    "cwd": "/Users/StephenVorwerk/ChatterPi",
+    "permission_mode": "default",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false
+  }
+]

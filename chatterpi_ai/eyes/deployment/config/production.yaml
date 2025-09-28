@@ -1,0 +1,502 @@
+# ChatterPi Eyes Production Configuration
+# Version: 2.0.0
+
+# ============================================
+# System Configuration
+# ============================================
+system:
+  name: "ChatterPi Eyes"
+  version: "2.0.0"
+  environment: "production"
+  debug: false
+
+  # Platform detection (auto-detected if not specified)
+  # Options: jetson, rpi5, auto
+  platform: "auto"
+
+  # Process management
+  workers: 4  # Number of worker processes
+  max_threads: 16
+
+  # Resource limits
+  memory:
+    max_heap_mb: 3072
+    max_cache_mb: 512
+
+  # Startup
+  startup_delay: 5  # Seconds to wait before starting services
+  graceful_shutdown_timeout: 30  # Seconds to wait for graceful shutdown
+
+# ============================================
+# Hardware Configuration
+# ============================================
+hardware:
+  # Display configuration
+  display:
+    type: "spi_oled"  # Options: spi_oled, i2c_oled, hdmi
+    spi:
+      bus: 0
+      device: 0
+      speed_hz: 8000000
+      dc_pin: 24
+      rst_pin: 25
+      cs_pin: 8
+    i2c:
+      bus: 1
+      address: 0x3C
+    resolution:
+      width: 128
+      height: 64
+    fps_target: 30
+    brightness: 200  # 0-255
+
+  # Servo configuration
+  servos:
+    enabled: true
+    controller: "pca9685"  # Options: pca9685, direct_gpio
+    i2c_address: 0x40
+    i2c_bus: 1
+    frequency: 50  # Hz for servo PWM
+
+    # Individual servo configurations
+    channels:
+      - id: 0
+        name: "left_eye_x"
+        min_pulse: 500
+        max_pulse: 2500
+        default_angle: 90
+        invert: false
+        trim: 0
+      - id: 1
+        name: "left_eye_y"
+        min_pulse: 500
+        max_pulse: 2500
+        default_angle: 90
+        invert: false
+        trim: 0
+      - id: 2
+        name: "right_eye_x"
+        min_pulse: 500
+        max_pulse: 2500
+        default_angle: 90
+        invert: false
+        trim: 0
+      - id: 3
+        name: "right_eye_y"
+        min_pulse: 500
+        max_pulse: 2500
+        default_angle: 90
+        invert: false
+        trim: 0
+      - id: 4
+        name: "left_eyelid"
+        min_pulse: 500
+        max_pulse: 2500
+        default_angle: 0
+        invert: false
+        trim: 0
+      - id: 5
+        name: "right_eyelid"
+        min_pulse: 500
+        max_pulse: 2500
+        default_angle: 0
+        invert: false
+        trim: 0
+
+  # Camera configuration
+  camera:
+    enabled: true
+    type: "usb"  # Options: usb, csi, realsense
+    device: "/dev/video0"
+    resolution:
+      width: 640
+      height: 480
+    fps: 30
+    auto_exposure: true
+    exposure: 100  # If auto_exposure is false
+
+  # Audio configuration
+  audio:
+    enabled: true
+    input_device: "default"
+    output_device: "default"
+    sample_rate: 44100
+    channels: 2
+    buffer_size: 512
+
+# ============================================
+# Network Configuration
+# ============================================
+network:
+  # WebSocket server
+  websocket:
+    enabled: true
+    host: "0.0.0.0"
+    port: 8080
+    max_connections: 100
+    ping_interval: 30
+    ping_timeout: 10
+    message_size_limit: 1048576  # 1MB
+
+  # HTTP API
+  http_api:
+    enabled: true
+    host: "0.0.0.0"
+    port: 8081
+    cors:
+      enabled: true
+      origins: ["*"]
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+      headers: ["*"]
+    rate_limit:
+      enabled: true
+      requests_per_minute: 60
+      burst: 10
+
+  # UDP controller
+  udp:
+    enabled: true
+    host: "0.0.0.0"
+    port: 5555
+    buffer_size: 4096
+
+  # MQTT
+  mqtt:
+    enabled: true
+    broker: "localhost"
+    port: 1883
+    username: ""
+    password: ""
+    client_id: "chatterpi_eyes"
+    topics:
+      command: "chatterpi/eyes/command"
+      status: "chatterpi/eyes/status"
+      telemetry: "chatterpi/eyes/telemetry"
+    qos: 1
+    retain: false
+
+  # Remote management
+  remote:
+    enabled: false
+    server: "https://chatterpi.cloud"
+    api_key: "YOUR_API_KEY_HERE"
+    heartbeat_interval: 60
+    update_check_interval: 3600
+
+# ============================================
+# Animation Configuration
+# ============================================
+animation:
+  # Frame rate and timing
+  target_fps: 30
+  interpolation: "cubic"  # Options: linear, cubic, ease_in_out
+
+  # Eye movement
+  eye_movement:
+    max_speed: 180  # Degrees per second
+    acceleration: 360  # Degrees per second squared
+    saccade_threshold: 30  # Degrees - movements larger than this are saccades
+    smooth_pursuit_gain: 0.8
+
+  # Blink settings
+  blink:
+    enabled: true
+    min_interval: 2.0  # Seconds
+    max_interval: 10.0  # Seconds
+    duration: 0.15  # Seconds
+    random_double_blink: true
+    double_blink_probability: 0.2
+
+  # Emotion presets
+  emotions:
+    neutral:
+      pupil_size: 0.5
+      eyelid_position: 0.0
+      eyebrow_angle: 0.0
+    happy:
+      pupil_size: 0.6
+      eyelid_position: 0.1
+      eyebrow_angle: 10.0
+    sad:
+      pupil_size: 0.4
+      eyelid_position: -0.2
+      eyebrow_angle: -15.0
+    angry:
+      pupil_size: 0.3
+      eyelid_position: -0.3
+      eyebrow_angle: -20.0
+    surprised:
+      pupil_size: 0.8
+      eyelid_position: 0.3
+      eyebrow_angle: 15.0
+
+  # Attention system
+  attention:
+    enabled: true
+    face_tracking: true
+    object_tracking: false
+    tracking_smoothing: 0.7
+    attention_span: 5.0  # Seconds before looking away
+    distraction_probability: 0.1
+
+# ============================================
+# AI/ML Configuration
+# ============================================
+ai:
+  # Vision models
+  vision:
+    face_detection:
+      enabled: true
+      model: "haarcascade"  # Options: haarcascade, dlib, mediapipe, yolo
+      confidence_threshold: 0.5
+      max_faces: 5
+
+    object_detection:
+      enabled: false
+      model: "yolov8n"
+      confidence_threshold: 0.4
+      classes: ["person", "cat", "dog", "bird"]
+
+  # OpenAI integration
+  openai:
+    enabled: false
+    api_key: "YOUR_OPENAI_API_KEY_HERE"
+    model: "gpt-4"
+    temperature: 0.7
+    max_tokens: 150
+
+  # Local LLM (if available)
+  local_llm:
+    enabled: false
+    model_path: "/opt/models/llama2-7b"
+    context_size: 2048
+
+  # Audio processing
+  audio:
+    vad_enabled: true  # Voice Activity Detection
+    vad_threshold: 0.5
+    speech_recognition:
+      enabled: false
+      model: "whisper-tiny"
+      language: "en"
+
+# ============================================
+# Database Configuration
+# ============================================
+database:
+  # PostgreSQL
+  postgres:
+    enabled: false
+    host: "localhost"
+    port: 5432
+    database: "chatterpi"
+    user: "chatterpi"
+    password: "changeme"
+    pool_size: 10
+    max_overflow: 20
+
+  # Redis cache
+  redis:
+    enabled: true
+    host: "localhost"
+    port: 6379
+    db: 0
+    password: ""
+    max_connections: 50
+    socket_timeout: 5
+    socket_connect_timeout: 5
+
+# ============================================
+# Logging Configuration
+# ============================================
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "json"  # Options: json, text
+
+  # File logging
+  file:
+    enabled: true
+    path: "/var/log/chatterpi/eyes"
+    filename: "chatterpi-eyes.log"
+    max_size_mb: 100
+    backup_count: 10
+
+  # Console logging
+  console:
+    enabled: true
+    colorized: true
+
+  # Remote logging
+  remote:
+    enabled: false
+    endpoint: "https://logs.chatterpi.cloud"
+    api_key: ""
+
+  # Metrics
+  metrics:
+    enabled: true
+    prometheus:
+      enabled: true
+      port: 9090
+      path: "/metrics"
+    statsd:
+      enabled: false
+      host: "localhost"
+      port: 8125
+      prefix: "chatterpi.eyes"
+
+# ============================================
+# Security Configuration
+# ============================================
+security:
+  # API authentication
+  api_auth:
+    enabled: true
+    type: "bearer"  # Options: bearer, api_key, oauth2
+    secret_key: "YOUR_SECRET_KEY_HERE"
+    token_expiry: 3600  # Seconds
+
+  # SSL/TLS
+  ssl:
+    enabled: false
+    cert_file: "/etc/chatterpi/ssl/cert.pem"
+    key_file: "/etc/chatterpi/ssl/key.pem"
+
+  # Rate limiting
+  rate_limiting:
+    enabled: true
+    window: 60  # Seconds
+    max_requests: 100
+
+  # IP filtering
+  ip_filtering:
+    enabled: false
+    whitelist: []
+    blacklist: []
+
+# ============================================
+# Backup and Recovery
+# ============================================
+backup:
+  enabled: true
+  schedule: "0 2 * * *"  # Cron expression - 2 AM daily
+
+  # Local backup
+  local:
+    enabled: true
+    path: "/var/backups/chatterpi"
+    retention_days: 30
+    compress: true
+
+  # Remote backup
+  remote:
+    enabled: false
+    type: "s3"  # Options: s3, sftp, rsync
+    endpoint: ""
+    bucket: ""
+    access_key: ""
+    secret_key: ""
+
+  # What to backup
+  includes:
+    - "/etc/chatterpi/eyes"
+    - "/var/log/chatterpi/eyes"
+  excludes:
+    - "*.tmp"
+    - "*.cache"
+
+# ============================================
+# Monitoring and Health Checks
+# ============================================
+monitoring:
+  # Health check endpoint
+  health_check:
+    enabled: true
+    path: "/health"
+    interval: 30  # Seconds
+    timeout: 10
+
+  # Component checks
+  checks:
+    hardware:
+      enabled: true
+      check_i2c: true
+      check_spi: true
+      check_gpio: true
+      check_camera: true
+      check_audio: true
+
+    network:
+      enabled: true
+      check_connectivity: true
+      check_dns: true
+      check_ntp: true
+
+    resources:
+      enabled: true
+      cpu_threshold: 80  # Percentage
+      memory_threshold: 85  # Percentage
+      disk_threshold: 90  # Percentage
+      temperature_threshold: 70  # Celsius
+
+  # Alerting
+  alerts:
+    enabled: false
+    email:
+      enabled: false
+      smtp_server: ""
+      smtp_port: 587
+      username: ""
+      password: ""
+      from_address: ""
+      to_addresses: []
+
+    webhook:
+      enabled: false
+      url: ""
+      method: "POST"
+      headers: {}
+
+# ============================================
+# Development and Debug
+# ============================================
+development:
+  # Debug mode settings (DO NOT ENABLE IN PRODUCTION)
+  debug:
+    enabled: false
+    verbose_logging: false
+    save_frames: false
+    simulate_hardware: false
+    mock_camera: false
+
+  # Performance profiling
+  profiling:
+    enabled: false
+    profile_path: "/tmp/chatterpi_profile"
+
+  # Testing
+  testing:
+    enabled: false
+    test_mode: false
+    fixture_path: "/opt/chatterpi/tests/fixtures"
+
+# ============================================
+# Feature Flags
+# ============================================
+features:
+  experimental:
+    gesture_recognition: false
+    voice_synthesis: false
+    autonomous_behavior: false
+    multi_robot_sync: false
+
+  beta:
+    advanced_emotions: true
+    dynamic_lighting: false
+    sound_reactive: true
+
+  stable:
+    face_tracking: true
+    remote_control: true
+    websocket_api: true
+    mqtt_control: true

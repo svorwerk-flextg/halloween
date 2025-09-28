@@ -1,0 +1,106 @@
+[Unit]
+Description=ChatterPi Eyes - AI Vision and Animation System
+Documentation=https://github.com/ViennaMike/ChatterPi
+After=network-online.target redis.service postgresql.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=chatterpi
+Group=chatterpi
+WorkingDirectory=/opt/chatterpi/eyes
+
+# Environment configuration
+EnvironmentFile=/etc/chatterpi/eyes/environment
+Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONPATH=/opt/chatterpi/eyes"
+Environment="CONFIG_FILE=/etc/chatterpi/eyes/production.yaml"
+Environment="LOG_LEVEL=INFO"
+
+# Process management
+ExecStartPre=/opt/chatterpi/eyes/.venv/bin/python -c "import sys; sys.exit(0)"
+ExecStart=/opt/chatterpi/eyes/.venv/bin/python -m chatterpi_ai.eyes.main
+ExecReload=/bin/kill -USR1 $MAINPID
+ExecStop=/bin/kill -TERM $MAINPID
+
+# Health check
+# Sends heartbeat every 30 seconds
+WatchdogSec=60
+NotifyAccess=all
+
+# Process limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# Memory limits (adjust based on your hardware)
+# For Jetson Orin Nano 8GB
+MemoryMax=4G
+MemoryHigh=3G
+
+# CPU affinity (optional, for performance)
+# CPUAffinity=0-3
+
+# IO limits to prevent disk saturation
+IOWeight=50
+IOReadBandwidthMax=/dev/sda 100M
+IOWriteBandwidthMax=/dev/sda 50M
+
+# Security hardening
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/log/chatterpi /var/run/chatterpi /var/backups/chatterpi
+ReadOnlyPaths=/etc/chatterpi
+NoNewPrivileges=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectClock=yes
+ProtectKernelLogs=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+# Device access for GPIO/I2C/SPI
+DeviceAllow=/dev/i2c-* rw
+DeviceAllow=/dev/spidev* rw
+DeviceAllow=/dev/gpiochip* rw
+DeviceAllow=/dev/ttyUSB* rw
+DeviceAllow=/dev/ttyACM* rw
+DeviceAllow=/dev/video* rw
+DeviceAllow=/dev/snd/* rw
+
+# Supplementary groups for hardware access
+SupplementaryGroups=i2c spi gpio video audio dialout
+
+# Restart configuration
+Restart=always
+RestartSec=5
+StartLimitBurst=3
+StartLimitAction=reboot
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=chatterpi-eyes
+
+# Nice level for process priority
+Nice=-5
+
+# OOM score (less likely to be killed)
+OOMScoreAdjust=-500
+
+# Timeout settings
+TimeoutStartSec=60
+TimeoutStopSec=30
+TimeoutAbortSec=30
+
+[Install]
+WantedBy=multi-user.target
+Alias=chatterpi.service

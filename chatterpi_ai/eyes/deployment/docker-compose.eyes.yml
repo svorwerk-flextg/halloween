@@ -1,0 +1,298 @@
+version: '3.8'
+
+# Network configuration
+networks:
+  chatterpi-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# Shared volumes
+volumes:
+  redis-data:
+  postgres-data:
+  logs-data:
+  config-data:
+  backup-data:
+
+# Service definitions
+services:
+  # ============================================
+  # ChatterPi Eyes Main Service
+  # ============================================
+  chatterpi-eyes:
+    build:
+      context: ../../..
+      dockerfile: deployment/docker/Dockerfile.eyes
+      args:
+        - BASE_IMAGE=${BASE_IMAGE:-python:3.11-slim-bullseye}
+        - IS_JETSON=${IS_JETSON:-false}
+        - PLATFORM=${PLATFORM:-linux/arm64}
+    image: chatterpi/eyes:${VERSION:-2.0.0}
+    container_name: chatterpi-eyes
+    restart: unless-stopped
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+
+    # Environment configuration
+    env_file:
+      - ./deployment/.env
+    environment:
+      - NODE_ENV=production
+      - CONFIG_FILE=/etc/chatterpi/eyes/production.yaml
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - REDIS_HOST=redis
+      - POSTGRES_HOST=postgres
+      - MQTT_BROKER=mosquitto
+
+    # Port mapping
+    ports:
+      - "8080:8080"  # WebSocket
+      - "8081:8081"  # HTTP API
+      - "5555:5555/udp"  # UDP Control
+      - "9090:9090"  # Prometheus metrics
+
+    # Volume mapping
+    volumes:
+      - ./deployment/config:/etc/chatterpi/eyes:ro
+      - logs-data:/var/log/chatterpi
+      - backup-data:/var/backups/chatterpi
+      - /dev:/dev  # Hardware access
+      - /sys:/sys  # GPIO access (for RPi)
+
+    # Device access
+    devices:
+      - /dev/i2c-1:/dev/i2c-1  # I2C bus
+      - /dev/spidev0.0:/dev/spidev0.0  # SPI bus
+      - /dev/video0:/dev/video0  # Camera
+      - /dev/snd:/dev/snd  # Audio
+
+    # Privileges for hardware access
+    privileged: true
+
+    # Network
+    networks:
+      - chatterpi-net
+
+    # Dependencies
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ============================================
+  # Redis Cache
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: chatterpi-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+
+    volumes:
+      - redis-data:/data
+
+    ports:
+      - "6379:6379"
+
+    networks:
+      - chatterpi-net
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # PostgreSQL Database
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: chatterpi-postgres
+    restart: unless-stopped
+
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-chatterpi}
+      - POSTGRES_USER=${POSTGRES_USER:-chatterpi}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+      - POSTGRES_MAX_CONNECTIONS=100
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deployment/scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    ports:
+      - "5432:5432"
+
+    networks:
+      - chatterpi-net
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chatterpi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # MQTT Broker
+  # ============================================
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: chatterpi-mosquitto
+    restart: unless-stopped
+
+    volumes:
+      - ./deployment/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./deployment/config/mosquitto.passwd:/mosquitto/config/passwd:ro
+
+    ports:
+      - "1883:1883"
+      - "9001:9001"  # WebSocket MQTT
+
+    networks:
+      - chatterpi-net
+
+  # ============================================
+  # Monitoring - Prometheus
+  # ============================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: chatterpi-prometheus
+    restart: unless-stopped
+
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--storage.tsdb.retention.time=30d'
+
+    volumes:
+      - ./deployment/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+    ports:
+      - "9091:9090"
+
+    networks:
+      - chatterpi-net
+
+    depends_on:
+      - chatterpi-eyes
+
+  # ============================================
+  # Monitoring - Grafana
+  # ============================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: chatterpi-grafana
+    restart: unless-stopped
+
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_INSTALL_PLUGINS=redis-datasource
+
+    volumes:
+      - ./deployment/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./deployment/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana-data:/var/lib/grafana
+
+    ports:
+      - "3000:3000"
+
+    networks:
+      - chatterpi-net
+
+    depends_on:
+      - prometheus
+
+  # ============================================
+  # Log Management - Loki
+  # ============================================
+  loki:
+    image: grafana/loki:latest
+    container_name: chatterpi-loki
+    restart: unless-stopped
+
+    command: -config.file=/etc/loki/local-config.yaml
+
+    volumes:
+      - ./deployment/monitoring/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki-data:/loki
+
+    ports:
+      - "3100:3100"
+
+    networks:
+      - chatterpi-net
+
+  # ============================================
+  # Log Shipper - Promtail
+  # ============================================
+  promtail:
+    image: grafana/promtail:latest
+    container_name: chatterpi-promtail
+    restart: unless-stopped
+
+    command: -config.file=/etc/promtail/config.yml
+
+    volumes:
+      - ./deployment/monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+      - logs-data:/var/log/chatterpi:ro
+      - /var/log:/var/log:ro
+
+    networks:
+      - chatterpi-net
+
+    depends_on:
+      - loki
+
+  # ============================================
+  # Backup Service (Optional)
+  # ============================================
+  backup:
+    image: offen/docker-volume-backup:latest
+    container_name: chatterpi-backup
+    restart: unless-stopped
+
+    environment:
+      - BACKUP_CRON_EXPRESSION=${BACKUP_CRON:-0 2 * * *}
+      - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION:-30}
+      - BACKUP_FILENAME=chatterpi-backup-%Y-%m-%d_%H-%M-%S.tar.gz
+
+    volumes:
+      - postgres-data:/backup/postgres-data:ro
+      - redis-data:/backup/redis-data:ro
+      - config-data:/backup/config:ro
+      - backup-data:/archive
+
+    networks:
+      - chatterpi-net
+
+# Additional volume definitions for monitoring
+volumes:
+  prometheus-data:
+  grafana-data:
+  loki-data:

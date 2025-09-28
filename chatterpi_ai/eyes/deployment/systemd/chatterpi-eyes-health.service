@@ -1,0 +1,26 @@
+[Unit]
+Description=ChatterPi Eyes Health Check
+After=chatterpi-eyes.service
+Requires=chatterpi-eyes.service
+
+[Service]
+Type=oneshot
+User=chatterpi
+Group=chatterpi
+WorkingDirectory=/opt/chatterpi/eyes
+
+# Health check script
+ExecStart=/opt/chatterpi/eyes/scripts/health-check.sh
+
+# Send notification on failure
+OnFailure=chatterpi-eyes-alert@%i.service
+
+# Resource limits
+CPUQuota=10%
+MemoryMax=256M
+
+# Timeout
+TimeoutSec=30
+
+[Install]
+WantedBy=multi-user.target

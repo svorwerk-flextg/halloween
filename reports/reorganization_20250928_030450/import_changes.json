@@ -1,0 +1,203 @@
+{
+  "timestamp": "20250928_030450",
+  "total_changes": 28,
+  "files_affected": 21,
+  "changes": [
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/config.py",
+      "line_num": 8,
+      "old_import": "from configparser import ...",
+      "new_import": "from chatterpi_ai.config.parser import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/servo.py",
+      "line_num": 17,
+      "old_import": "import config",
+      "new_import": "import chatterpi_ai.config.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/controlPanel.py",
+      "line_num": 2,
+      "old_import": "import configparser",
+      "new_import": "import chatterpi_ai.config.parser",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/play_audio.py",
+      "line_num": 2,
+      "old_import": "import audio",
+      "new_import": "import chatterpi_ai.audio.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/play_audio.py",
+      "line_num": 3,
+      "old_import": "import config",
+      "new_import": "import chatterpi_ai.config.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/control.py",
+      "line_num": 16,
+      "old_import": "import config",
+      "new_import": "import chatterpi_ai.config.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/control.py",
+      "line_num": 18,
+      "old_import": "import audio",
+      "new_import": "import chatterpi_ai.audio.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/audio.py",
+      "line_num": 13,
+      "old_import": "import config",
+      "new_import": "import chatterpi_ai.config.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/src/main.py",
+      "line_num": 9,
+      "old_import": "import config",
+      "new_import": "import chatterpi_ai.config.",
+      "import_type": "import"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/Pi_Eyes-Remote-UDP-with-Animatronics-Studio/editor/main.py",
+      "line_num": 10,
+      "old_import": "from audio_player import ...",
+      "new_import": "from chatterpi_ai.audio._player import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/core/orchestrator_v2.py",
+      "line_num": 84,
+      "old_import": "from audio.manager import ...",
+      "new_import": "from chatterpi_ai.audio..manager import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/core/orchestrator_v2.py",
+      "line_num": 86,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/core/vision_servo_bridge.py",
+      "line_num": 29,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/core/system_integration.py",
+      "line_num": 26,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/core/orchestrator.py",
+      "line_num": 11,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/core/orchestrator.py",
+      "line_num": 20,
+      "old_import": "from audio.manager import ...",
+      "new_import": "from chatterpi_ai.audio..manager import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/vision/detector.py",
+      "line_num": 41,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/api/openai_client.py",
+      "line_num": 17,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/integration.py",
+      "line_num": 45,
+      "old_import": "from config import ...",
+      "new_import": "from chatterpi_ai.config. import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/integration.py",
+      "line_num": 845,
+      "old_import": "from config.settings import ...",
+      "new_import": "from chatterpi_ai.config..settings import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/network/mqtt_controller.py",
+      "line_num": 34,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/network/mqtt_controller.py",
+      "line_num": 1009,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/network/test_mqtt_controller.py",
+      "line_num": 80,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/network/test_mqtt_controller.py",
+      "line_num": 386,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/tests/conftest.py",
+      "line_num": 22,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/tests/test_integration.py",
+      "line_num": 20,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/display/renderer.py",
+      "line_num": 28,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    },
+    {
+      "file": "/Users/StephenVorwerk/ChatterPi/chatterpi_ai/eyes/display/display_manager.py",
+      "line_num": 15,
+      "old_import": "from config.eyes_config import ...",
+      "new_import": "from chatterpi_ai.config..eyes_config import ...",
+      "import_type": "from"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Project specific
+logs/
+data/
+models/*.pt
+models/*.pth
+models/*.onnx
+notebooks/.ipynb_checkpoints/
+coverage/
+dist/
+build/
+*.egg-info/
+
+# Documentation
+docs/_build/
+*.md
+!README.md
+
+# Configuration (except necessary files)
+.env.local
+.env.*.local
+config/local/
+
+# Docker
+docker-compose.override.yml
+Dockerfile.local
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.log
+
+# Media files (if large)
+*.mp4
+*.avi
+*.mov
+*.mp3
+*.wav
+!test_tone.wav
+
+# Development
+.python-version
+.ruby-version
+node_modules/
